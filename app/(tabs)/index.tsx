@@ -1,98 +1,126 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View, TextInput, Button, Alert } from 'react-native';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [numero1, setNumero1] = useState('');
+  const [numero2, setNumero2] = useState('');
+  const [resultado, setResultado] = useState('Resultado:');
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const handleSomar = () => calcular('+');
+  const handleSubtrair = () => calcular('-');
+  const handleMultiplicar = () => calcular('*');
+  const handleDividir = () => calcular('/');
+
+  const calcular = (operacao: string) => {
+    const n1 = parseFloat(numero1);
+    const n2 = parseFloat(numero2);
+
+    if (isNaN(n1) || isNaN(n2)) {
+      Alert.alert('Erro', 'Digite números válidos!');
+      return;
+    }
+
+    let res;
+    switch (operacao) {
+      case '+': res = n1 + n2; break;
+      case '-': res = n1 - n2; break;
+      case '*': res = n1 * n2; break;
+      case '/': 
+        if (n2 === 0) {
+          Alert.alert('Erro', 'Não é possível dividir por zero!');
+          return;
+        }
+        res = n1 / n2;
+        break;
+      default: return;
+    }
+
+    setResultado(`Resultado: ${res}`);
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Calculadora Simples m React Native</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Número 1"
+        keyboardType="numeric"
+        value={numero1}
+        onChangeText={setNumero1}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Número 2"
+        keyboardType="numeric"
+        value={numero2}
+        onChangeText={setNumero2}
+      />
+
+      <View style={styles.buttonsContainer}>
+        <View style={styles.buttonWrapper}>
+          <Button title="Somar" onPress={handleSomar} color="#4CAF50" />
+        </View>
+        <View style={styles.buttonWrapper}>
+          <Button title="Subtrair" onPress={handleSubtrair} color="#F44336" />
+        </View>
+        <View style={styles.buttonWrapper}>
+          <Button title="Multiplicar" onPress={handleMultiplicar} color="#2196F3" />
+        </View>
+        <View style={styles.buttonWrapper}>
+          <Button title="Dividir" onPress={handleDividir} color="#FF9800" />
+        </View>
+      </View>
+
+      <View style={styles.resultContainer}>
+        <Text style={styles.resultText}>{resultado}</Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    backgroundColor: '#1E1E1E',
+    padding: 20,
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 30,
+  },
+  input: {
+    backgroundColor: '#333',
+    color: '#fff',
+    fontSize: 20,
+    padding: 15,
+    borderRadius: 10,
+    marginVertical: 10,
+    textAlign: 'center',
+  },
+  buttonsContainer: {
     flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginVertical: 20,
+  },
+  buttonWrapper: {
+    flex: 1,
+    marginHorizontal: 5,
+  },
+  resultContainer: {
+    backgroundColor: '#000',
+    padding: 20,
+    borderRadius: 10,
+    marginTop: 20,
     alignItems: 'center',
-    gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  resultText: {
+    fontSize: 32,
+    color: '#4CAF50',
+    fontWeight: 'bold',
   },
 });
